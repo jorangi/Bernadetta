@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bernadetta API 테스트</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --input-bg: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+
+    .session-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 1.1rem;
+    }
+
+    .endpoint {
+      margin: 0 0 16px;
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .field input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    button {
+      width: 100%;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+    }
+
+    button.secondary {
+      width: auto;
+      padding: 6px 12px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    button.secondary:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .response-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .response-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .response-header h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .status {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .status.ok {
+      color: var(--ok);
+    }
+
+    .status.err {
+      color: var(--err);
+    }
+
+    pre {
+      margin: 0;
+      padding: 14px;
+      border-radius: 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+      min-height: 90px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Bernadetta API 테스트 페이지</h1>
+      <div class="session-bar">
+        <span>현재 로그인 ID: <strong id="sessionUserId" class="badge">없음</strong></span>
+        <button type="button" id="logoutBtn" class="secondary">로그아웃</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- 0. 회원가입 -->
+      <section class="card">
+        <h2>회원가입</h2>
+        <p class="endpoint">POST /api/users/signup</p>
+        <form id="signupForm">
+          <div class="field">
+            <label for="signupUserId">아이디 (userId, 4~20자)</label>
+            <input id="signupUserId" name="userId" type="text" minlength="4" maxlength="20" placeholder="4~20자 아이디" required />
+          </div>
+          <div class="field">
+            <label for="signupPassword">비밀번호 (password, 8~20자)</label>
+            <input id="signupPassword" name="password" type="password" minlength="8" maxlength="20" placeholder="8~20자 비밀번호" required />
+          </div>
+          <div class="field">
+            <label for="signupEmail">이메일 (email)</label>
+            <input id="signupEmail" name="email" type="email" placeholder="example@email.com" required />
+          </div>
+          <div class="field">
+            <label for="signupName">이름 (name)</label>
+            <input id="signupName" name="name" type="text" placeholder="이름 입력" required />
+          </div>
+          <div class="field">
+            <label for="signupNickName">닉네임 (nickName)</label>
+            <input id="signupNickName" name="nickName" type="text" placeholder="닉네임 입력" required />
+          </div>
+          <div class="field">
+            <label for="signupCallNumber">전화번호 (callNumber, 숫자 10~11자리)</label>
+            <input id="signupCallNumber" name="callNumber" type="text" pattern="\d{10,11}" placeholder="01012345678" required />
+          </div>
+          <button type="submit">회원가입</button>
+        </form>
+      </section>
+
+      <!-- 1. 로그인 -->
+      <section class="card">
+        <h2>로그인</h2>
+        <p class="endpoint">POST /api/auth/login</p>
+        <form id="loginForm">
+          <div class="field">
+            <label for="loginUserId">아이디 (userId)</label>
+            <input id="loginUserId" name="userId" type="text" placeholder="아이디 입력" required />
+          </div>
+          <div class="field">
+            <label for="loginPassword">비밀번호 (password)</label>
+            <input id="loginPassword" name="password" type="password" placeholder="비밀번호 입력" required />
+          </div>
+          <button type="submit">로그인</button>
+        </form>
+      </section>
+
+      <!-- 2. 비밀번호 변경 (로그인된 사용자 ID 기준) -->
+      <section class="card">
+        <h2>비밀번호 변경</h2>
+        <p class="endpoint">PATCH /api/users/{id}/password</p>
+        <form id="updatePasswordForm">
+          <div class="field">
+            <label for="pwUserId">회원 PK (id)</label>
+            <input id="pwUserId" name="id" type="number" min="1" placeholder="로그인 시 자동 입력" required />
+          </div>
+          <div class="field">
+            <label for="currentPassword">기존 비밀번호 (currentPassword)</label>
+            <input id="currentPassword" name="currentPassword" type="password" required />
+          </div>
+          <div class="field">
+            <label for="newPassword">새 비밀번호 (newPassword)</label>
+            <input id="newPassword" name="newPassword" type="password" required />
+          </div>
+          <div class="field">
+            <label for="newPasswordConfirm">새 비밀번호 확인 (newPasswordConfirm)</label>
+            <input id="newPasswordConfirm" name="newPasswordConfirm" type="password" required />
+          </div>
+          <button type="submit">비밀번호 변경</button>
+        </form>
+      </section>
+
+      <!-- 3. 비밀번호 재설정 (비로그인 분실 시) -->
+      <section class="card">
+        <h2>비밀번호 재설정</h2>
+        <p class="endpoint">POST /api/users/reset-password</p>
+        <form id="resetPasswordForm">
+          <div class="field">
+            <label for="resetUserId">아이디 (userId)</label>
+            <input id="resetUserId" name="userId" type="text" placeholder="아이디 입력" required />
+          </div>
+          <div class="field">
+            <label for="resetEmail">이메일 (email)</label>
+            <input id="resetEmail" name="email" type="email" placeholder="example@email.com" required />
+          </div>
+          <div class="field">
+            <label for="resetNewPassword">새 비밀번호 (newPassword)</label>
+            <input id="resetNewPassword" name="newPassword" type="password" required />
+          </div>
+          <div class="field">
+            <label for="resetNewPasswordConfirm">새 비밀번호 확인 (newPasswordConfirm)</label>
+            <input id="resetNewPasswordConfirm" name="newPasswordConfirm" type="password" required />
+          </div>
+          <button type="submit">비밀번호 재설정</button>
+        </form>
+      </section>
+
+      <!-- 4. 아이디 찾기 -->
+      <section class="card">
+        <h2>아이디 찾기</h2>
+        <p class="endpoint">POST /api/users/find-id</p>
+        <form id="findIdForm">
+          <div class="field">
+            <label for="findName">이름 (name)</label>
+            <input id="findName" name="name" type="text" placeholder="이름 입력" required />
+          </div>
+          <div class="field">
+            <label for="findEmail">이메일 (email)</label>
+            <input id="findEmail" name="email" type="email" placeholder="example@email.com" required />
+          </div>
+          <button type="submit">아이디 찾기</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="response-panel">
+      <div class="response-header">
+        <h3>응답 결과</h3>
+        <span id="statusBadge" class="status">대기 중</span>
+      </div>
+      <pre id="responseOutput">폼을 제출하면 요청/응답 결과가 여기에 표시됩니다.</pre>
+    </section>
+  </div>
+
+  <script>
+    let accessToken = null;
+
+    const sessionUserIdEl = document.getElementById("sessionUserId");
+    const pwUserIdInput = document.getElementById("pwUserId");
+    const statusBadge = document.getElementById("statusBadge");
+    const responseOutput = document.getElementById("responseOutput");
+
+    function renderResult(method, url, status, ok, data) {
+      statusBadge.textContent = `${method} ${url} → HTTP ${status}`;
+      statusBadge.className = `status ${ok ? "ok" : "err"}`;
+      responseOutput.textContent =
+        typeof data === "string" ? data : JSON.stringify(data, null, 2);
+    }
+
+    async function requestApi(method, url, body) {
+      const headers = { "Content-Type": "application/json" };
+      if (accessToken) {
+        headers["Authorization"] = `Bearer ${accessToken}`;
+      }
+
+      try {
+        const res = await fetch(url, {
+          method,
+          headers,
+          body: body !== undefined ? JSON.stringify(body) : undefined
+        });
+
+        const rawText = await res.text();
+        let parsed = rawText;
+        if (rawText) {
+          try {
+            parsed = JSON.parse(rawText);
+          } catch (_) {
+            // JSON이 아닌 일반 텍스트 응답은 그대로 표시
+          }
+        } else {
+          parsed = "(본문 없음)";
+        }
+
+        renderResult(method, url, res.status, res.ok, parsed);
+        return { ok: res.ok, status: res.status, data: parsed };
+      } catch (error) {
+        renderResult(method, url, "NETWORK_ERROR", false, error.message);
+        return { ok: false, status: 0, data: null };
+      }
+    }
+
+    // 0. 회원가입
+    document.getElementById("signupForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      await requestApi("POST", "/api/users/signup", {
+        userId: form.userId.value.trim(),
+        password: form.password.value,
+        email: form.email.value.trim(),
+        name: form.name.value.trim(),
+        nickName: form.nickName.value.trim(),
+        callNumber: form.callNumber.value.trim()
+      });
+    });
+
+    // 1. 로그인
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const result = await requestApi("POST", "/api/auth/login", {
+        userId: form.userId.value.trim(),
+        password: form.password.value
+      });
+
+      if (result.ok && result.data && typeof result.data === "object") {
+        accessToken = result.data.accessToken || null;
+        const user = result.data.user;
+        if (user && user.id != null) {
+          sessionUserIdEl.textContent = `${user.userId ?? ""} (id: ${user.id})`;
+          pwUserIdInput.value = user.id;
+        }
+      }
+    });
+
+    // 로그아웃
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await requestApi("POST", "/api/auth/logout");
+      accessToken = null;
+      sessionUserIdEl.textContent = "없음";
+    });
+
+    // 2. 비밀번호 변경
+    document.getElementById("updatePasswordForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const id = form.id.value.trim();
+      await requestApi("PATCH", `/api/users/${encodeURIComponent(id)}/password`, {
+        currentPassword: form.currentPassword.value,
+        newPassword: form.newPassword.value,
+        newPasswordConfirm: form.newPasswordConfirm.value
+      });
+    });
+
+    // 3. 비밀번호 재설정
+    document.getElementById("resetPasswordForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      await requestApi("POST", "/api/users/reset-password", {
+        userId: form.userId.value.trim(),
+        email: form.email.value.trim(),
+        newPassword: form.newPassword.value,
+        newPasswordConfirm: form.newPasswordConfirm.value
+      });
+    });
+
+    // 4. 아이디 찾기
+    document.getElementById("findIdForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      await requestApi("POST", "/api/users/find-id", {
+        name: form.name.value.trim(),
+        email: form.email.value.trim()
+      });
+    });
+  </script>
+</body>
+</html>
