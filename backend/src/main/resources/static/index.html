@@ -341,8 +341,6 @@
   </div>
 
   <script>
-    let accessToken = null;
-
     const sessionUserIdEl = document.getElementById("sessionUserId");
     const pwUserIdInput = document.getElementById("pwUserId");
     const statusBadge = document.getElementById("statusBadge");
@@ -357,6 +355,7 @@
 
     async function requestApi(method, url, body) {
       const headers = { "Content-Type": "application/json" };
+      const accessToken = localStorage.getItem("accessToken")
       if (accessToken) {
         headers["Authorization"] = `Bearer ${accessToken}`;
       }
@@ -412,10 +411,15 @@
       });
 
       if (result.ok && result.data && typeof result.data === "object") {
-        accessToken = result.data.accessToken || null;
+        if(result.data.accessToken){
+          localStorage.setItem("accessToken", result.data.accessToken);
+        }
         const user = result.data.user;
+        if(user){
+          localStorage.setItem("user", JSON.stringify(user));
+        }
         if (user && user.id != null) {
-          sessionUserIdEl.textContent = `${user.userId ?? ""} (id: ${user.id})`;
+          sessionUserIdEl.textContent = `${user.nickname ?? ""} (id: ${user.userId})`;
           pwUserIdInput.value = user.id;
         }
       }
@@ -424,8 +428,10 @@
     // 로그아웃
     document.getElementById("logoutBtn").addEventListener("click", async () => {
       await requestApi("POST", "/api/auth/logout");
-      accessToken = null;
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("user");
       sessionUserIdEl.textContent = "없음";
+      pwUserIdInput.value = "";
     });
 
     // 2. 비밀번호 변경
@@ -461,6 +467,16 @@
         email: form.email.value.trim()
       });
     });
+
+    // 페이지 로드 시 저장된 로그인 정보 복원
+    const savedUser = localStorage.getItem("user");
+    if(savedUser){
+      const user = JSON.parse(savedUser);
+      if(user && user.id != null){
+        sessionUserIdEl.textContent = `${user.nickname ?? ""} (id: ${user.userId})`;
+        pwUserIdInput.value = user.id;
+      }
+    }
   </script>
 </body>
 </html>
