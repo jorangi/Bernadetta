@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-berna-50: #faf7fc;
+  --color-berna-100: #f2ebf8;
+  --color-berna-200: #e4d6f0;
+  --color-berna-300: #cbb4e2;
+  --color-berna-500: #8e63b5;
+  --color-berna-600: #764c9e;
+  --color-berna-700: #5c397d;
+  --color-berna-800: #2a2730;
+  --color-berna-900: #1b1920;
+  --color-berna-950: #121116;
+  --color-berna-gold: #e8b86d;
+}
