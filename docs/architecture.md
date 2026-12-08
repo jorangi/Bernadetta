@@ -44,7 +44,19 @@ backend: `controller -> service -> domain <- infrastructure`
 - 외부 연동(DB, ai-server 클라이언트)은 infrastructure에서 domain/service가 정의한 인터페이스를 구현한다.
 - WebSocket 핸들러는 메시지를 파싱해 `MessageHandler`로 위임만 하고, 로직을 직접 갖지 않는다.
 
-ai-server, frontend 내부 구조는 아직 미정 (7번 참고).
+frontend (`frontend/src/`):
+
+| 폴더          | 내용                                             |
+| ------------- | ------------------------------------------------ |
+| `components/` | 공통 화면 부품                                   |
+| `types/`      | TypeScript 타입 (프리셋, 메시지, 변수)           |
+| `preset/`     | 프리셋 JSON, 기본 테마                           |
+| `widgets/`    | 게이지, 텍스트 등 위젯과 위젯 등록소             |
+| `layouts/`    | 화면 방식 (story, messenger, visual-novel)       |
+| `mock/`       | backend 연동 전에 쓰는 가짜 대화, 가짜 변수 값   |
+| `assets/`     | 정적 리소스                                      |
+
+ai-server 내부 구조는 아직 미정 (7번 참고).
 
 ## 6. 확정된 설계 결정
 
@@ -65,7 +77,7 @@ ai-server, frontend 내부 구조는 아직 미정 (7번 참고).
 - WebSocket 재연결 / 하트비트 정책
 - `ChatRepository` 구현체 (저장소 종류)
 - ai-server 인터페이스 방식 (`ABC` / `Protocol`)
-- ai-server, frontend 내부 모듈 구조
+- ai-server 내부 모듈 구조
 
 ## 8. WebSocket 메시지 (초안, 확정 전)
 

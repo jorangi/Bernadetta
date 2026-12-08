@@ -1,0 +1,58 @@
+{
+  "preset": {
+    "version": 1,
+    "background": "#17161c",
+    "nodes": [
+      {
+        "id": "place",
+        "type": "text",
+        "anchor": "top-left",
+        "x": 16,
+        "y": 16,
+        "width": 160,
+        "height": 24,
+        "style": { "color": "#eeeaf5", "fontSize": 14 },
+        "props": { "bind": "location" }
+      },
+      {
+        "id": "hp-bar",
+        "type": "gauge",
+        "anchor": "top-right",
+        "x": 16,
+        "y": 16,
+        "width": 140,
+        "height": 12,
+        "style": { "color": "#ef4444", "background": "#3a3842", "radius": 6 },
+        "props": { "bind": "hp", "max": 100 }
+      },
+      {
+        "id": "dialogue",
+        "type": "dialogueBox",
+        "anchor": "bottom",
+        "x": 12,
+        "y": 76,
+        "width": "fill",
+        "height": 180,
+        "style": { "color": "#eeeaf5", "background": "#26242e", "radius": 12, "fontSize": 15 }
+      },
+      {
+        "id": "input",
+        "type": "input",
+        "anchor": "bottom",
+        "x": 12,
+        "y": 12,
+        "width": "fill",
+        "height": 52,
+        "style": { "color": "#eeeaf5", "background": "#26242e", "radius": 26 }
+      }
+    ]
+  },
+  "variables": {
+    "location": "서고 3층",
+    "hp": 72
+  },
+  "message": {
+    "speaker": "세라",
+    "text": "또 오셨네요. 당신 자리에 그대로 두었어요."
+  }
+}
