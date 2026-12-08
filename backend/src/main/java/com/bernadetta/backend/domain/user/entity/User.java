@@ -57,6 +57,9 @@ public class User {
     @Column(nullable = false, length = 10)
     private UserStatus status;
 
+    @Column(nullable = false)
+    private Long berries;
+
     @Builder
     public User(
             Long id,
@@ -67,7 +70,8 @@ public class User {
             String name,
             String nickname,
             Role role,
-            UserStatus status
+            UserStatus status,
+            Long berries
 
     ) {
         this.id = id;
@@ -79,6 +83,7 @@ public class User {
         this.nickname = nickname;
         this.role = role == null ? Role.USER : role;
         this.status = status == null ? UserStatus.ACTIVE : status;
+        this.berries = berries == null ? 0L : berries;
     }
 
     public void update(String nickname, String callNumber) {
@@ -88,5 +93,23 @@ public class User {
 
     public void updatePassword(String newPassword) {
         this.password = newPassword;
+    }
+
+    public Boolean chargeBerries(Long amount) {
+        if (amount <= 0) {
+            this.berries += amount;
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public Boolean useBerries(Long amount) {
+        if (this.berries >= amount && amount > 0) {
+            this.berries -= amount;
+            return true;
+        } else {
+            return false;
+        }
     }
 }

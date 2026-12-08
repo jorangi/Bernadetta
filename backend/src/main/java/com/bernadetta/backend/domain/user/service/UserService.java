@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import com.bernadetta.backend.domain.user.dto.request.FindUserIdRequest;
 import com.bernadetta.backend.domain.user.dto.request.PasswordResetRequest;
@@ -23,6 +24,7 @@ import com.bernadetta.backend.domain.user.entity.UserHistory;
 import com.bernadetta.backend.domain.user.entity.UserStatus;
 import com.bernadetta.backend.domain.user.repository.UserRepository;
 
+import ch.qos.logback.core.util.StringUtil;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -128,12 +130,25 @@ public class UserService {
     }
 
     public FindUserIdResponse findUserId(FindUserIdRequest request) {
-        User user = userRepository.findByEmail(request.email())
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 이메일입니다."));
+        User user;
+        if (StringUtils.hasText(request.callNumber())) {
+            user = userRepository.findByCallNumber(request.callNumber())
+                    .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 전화번호입니다."));
+        } else if (StringUtils.hasText(request.email())) {
+            user = userRepository.findByEmail(request.email())
+                    .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 이메일입니다."));
+        } else {
+            throw new IllegalArgumentException("이메일 또는 전화번호를 입력해주세요.");
+        }
         if (!user.getName().equals(request.name())) {
             throw new IllegalArgumentException("이름이 일치하지 않습니다.");
         }
         FindUserIdResponse response = new FindUserIdResponse(user.getUserId(), user.getCreatedAt());
         return response;
+    }
+
+    public UserResponse getMyInfo(Long id) {
+        User user = userRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("존재하지 않는 사용자입니다."));
+        return UserResponse.from(user);
     }
 }
