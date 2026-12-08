@@ -18,6 +18,8 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -39,14 +41,21 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<UserResponse> update(@PathVariable Long id, @Valid @RequestBody UserUpdateRequest request) {
+    public ResponseEntity<UserResponse> update(@AuthenticationPrincipal Long loginId, @PathVariable Long id,
+            @Valid @RequestBody UserUpdateRequest request) {
+        if (!loginId.equals(id)) {
+            throw new AccessDeniedException("본인 정보만 수정할 수 있습니다.");
+        }
         UserResponse response = userService.update(id, request);
         return ResponseEntity.ok(response);
     }
 
     @PatchMapping("/{id}/password")
-    public ResponseEntity<UserResponse> updatePassword(@PathVariable Long id,
+    public ResponseEntity<UserResponse> updatePassword(@AuthenticationPrincipal Long loginId, @PathVariable Long id,
             @Valid @RequestBody UserUpdatePasswordRequest request) {
+        if (!loginId.equals(id)) {
+            throw new AccessDeniedException("본인 정보만 수정할 수 있습니다.");
+        }
         UserResponse response = userService.updatePassword(id, request);
         return ResponseEntity.ok(response);
     }
@@ -60,6 +69,12 @@ public class UserController {
     @PostMapping("/find-id")
     public ResponseEntity<FindUserIdResponse> findUserId(@Valid @RequestBody FindUserIdRequest request) {
         FindUserIdResponse response = userService.findUserId(request);
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<UserResponse> getMyInfo(@AuthenticationPrincipal Long id) {
+        UserResponse response = userService.getMyInfo(id);
         return ResponseEntity.ok(response);
     }
 }

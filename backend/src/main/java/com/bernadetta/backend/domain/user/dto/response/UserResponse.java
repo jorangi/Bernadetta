@@ -13,7 +13,8 @@ public record UserResponse(
         String nickname,
         String callNumber,
         Role role,
-        LocalDateTime createdAt) {
+        LocalDateTime createdAt,
+        Long berries) {
     public static UserResponse from(User user) {
         return new UserResponse(
                 user.getId(),
@@ -23,6 +24,7 @@ public record UserResponse(
                 user.getNickname(),
                 user.getCallNumber(),
                 user.getRole(),
-                user.getCreatedAt());
+                user.getCreatedAt(),
+                user.getBerries());
     }
 }
